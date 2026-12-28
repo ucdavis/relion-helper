@@ -1,4 +1,5 @@
 import argparse
+from importlib.metadata import PackageNotFoundError, version
 
 from . import subset_particles
 from . import reset_cache
@@ -10,8 +11,18 @@ def build_common_args(parser):
     parser.add_argument('-q', '--quiet', action='store_true', default=False)
 
 
+def get_version():
+    try:
+        return version('relion-helper')
+    except PackageNotFoundError:
+        # Running from a source tree that was never installed.
+        return 'unknown'
+
+
 def main():
     parser = argparse.ArgumentParser()
+    parser.add_argument('--version', action='version',
+                        version=f'%(prog)s {get_version()}')
     parser.set_defaults(func = lambda _: parser.print_help())
     commands = parser.add_subparsers()
 
